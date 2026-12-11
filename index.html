@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PAMS 2.0 Developer Portal - HDFC Bank Real Estate Lending & Project Approval System">
+  <title>PAMS 2.0 Developer Portal | HDFC Bank</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Top Corporate Global App Bar -->
+  <header class="app-header" role="banner">
+    <div class="header-left">
+      <div class="brand-cluster">
+        <span class="bank-badge">HDFC BANK</span>
+        <div class="brand-title">
+          <span class="pams-logo">PAMS 2.0</span>
+          <span class="brand-sub">Developer Lending Portal</span>
+        </div>
+      </div>
+      <div class="entity-badge-container" aria-label="Developer Entity Information">
+        <div class="entity-meta">
+          <span class="entity-name" id="activeEntityName">Acme Infra Developers Pvt Ltd</span>
+          <span class="entity-pan" title="Masked PAN">PAN: AAACB1234D (CIN: U45200MH2010PTC205123)</span>
+        </div>
+        <span class="tier-pill restricted" id="userTierBadge" aria-live="polite">Type A: Restricted Access</span>
+      </div>
+    </div>
+
+    <!-- Redesigned SLA Status Bar Component (Separate Standalone Treatment) -->
+    <div class="header-center-sla" role="status" aria-live="polite">
+      <div class="sla-capsule" id="slaPillContainer" title="Active Underwriting and Liability Dispatch SLA">
+        <div class="sla-pulse-beacon" aria-hidden="true"></div>
+        <div class="sla-text-cluster">
+          <span class="sla-tag-title">DISPATCH SLA</span>
+          <span class="sla-timer-val" id="slaCountdownText">02h 57m</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button id="contrastToggle" class="btn-icon" type="button" aria-pressed="false" aria-label="Toggle High Contrast WCAG Mode">
+        <span class="icon-contrast" aria-hidden="true">◑</span>
+        <span class="btn-label-text">Contrast</span>
+      </button>
+      <div class="user-profile">
+        <div class="avatar" aria-hidden="true">RM</div>
+        <div class="user-info">
+          <span class="user-name">Rajesh Mehta</span>
+          <span class="user-role">Developer Admin</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Primary Navigation Segmented Tabs -->
+  <nav class="primary-nav" role="navigation" aria-label="Primary Portal Modules">
+    <div class="nav-container">
+      <button class="nav-tab active" type="button" role="tab" aria-selected="true" data-target="screen-developer-dashboard">
+        <span class="tab-icon" aria-hidden="true">📊</span>
+        <span class="tab-label">Dashboard & KPIs</span>
+      </button>
+      <button class="nav-tab" type="button" role="tab" aria-selected="false" data-target="screen-project-wizard">
+        <span class="tab-icon" aria-hidden="true">📑</span>
+        <span class="tab-label">Project Creation Wizard</span>
+      </button>
+      <button class="nav-tab" type="button" role="tab" aria-selected="false" data-target="screen-work-progress-tracker">
+        <span class="tab-icon" aria-hidden="true">🏗️</span>
+        <span class="tab-label">Milestone & Disbursement</span>
+      </button>
+      <button class="nav-tab" type="button" role="tab" aria-selected="false" data-target="screen-query-pendency-console">
+        <span class="tab-icon" aria-hidden="true">⚖️</span>
+        <span class="tab-label">PAC Pendency Console</span>
+        <span class="badge-count" id="openQueryCountBadge">2</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-viewport" id="mainContent" role="main">
+    <!-- Accessible Live Announcements -->
+    <div id="accessibleLiveRegion" class="sr-only" aria-live="polite"></div>
+
+    <!-- ================= SCREEN 1: DEVELOPER DASHBOARD ================= -->
+    <section id="screen-developer-dashboard" class="portal-screen active" aria-labelledby="heading-dashboard">
+      <!-- Duplicate Master Match Alert Banner -->
+      <aside class="alert-banner warning" id="duplicateMasterBanner" role="alert">
+        <div class="banner-content">
+          <span class="banner-icon" aria-hidden="true">⚠️</span>
+          <div class="banner-text">
+            <strong>Existing Organization Master Found:</strong> Developer with PAN <code class="code-token">AAACB1234D</code> & CIN <code class="code-token">U45200MH2010PTC205123</code> is already registered under Group Code <strong>GRP-HDFC-8821</strong>.
+            <div class="masked-contacts">
+              Primary Phone: <strong class="masked-token" id="maskedPhone">******4321</strong> | 
+              Primary Email: <strong class="masked-token" id="maskedEmail">r*****@acmebuilders.com</strong> 
+              <span class="security-subtext">(50% Privacy Masked per PAMS deduplication security rules)</span>
+            </div>
+          </div>
+        </div>
+        <div class="banner-ctas">
+          <button class="btn-secondary btn-sm" id="btnLinkMaster" type="button">Link to Existing Master</button>
+          <button class="btn-ghost btn-sm" id="btnDismissBanner" type="button" aria-label="Dismiss alert">&times;</button>
+        </div>
+      </aside>
+
+      <!-- Top Dashboard Header & Actions -->
+      <div class="screen-header-row">
+        <div>
+          <h1 id="heading-dashboard" class="screen-title">Developer Command & Monitoring Dashboard</h1>
+          <p class="screen-subtitle">Centralized pipeline for HDFC Bank approved real estate projects, liabilities & customer leads.</p>
+        </div>
+        <div class="screen-header-actions">
+          <button class="btn-outline" id="btnOpenBulkLeadModal" type="button">
+            <span class="icon-add" aria-hidden="true">📥</span> Upload Customer Leads (.xlsx)
+          </button>
+          <button class="btn-primary" id="btnQuickNewProject" type="button">
+            <span class="icon-add" aria-hidden="true">+</span> Create New Project
+          </button>
+        </div>
+      </div>
+
+      <!-- Metric Bento KPI Grid -->
+      <div class="kpi-grid" role="region" aria-label="Key Performance Metrics">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Approved Projects</div>
+          <div class="kpi-value" id="kpiActiveProjects">4 <span class="kpi-sub">Towers Underway</span></div>
+          <div class="kpi-footer text-success">↑ 2 Pending PAC Review</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Business Volume</div>
+          <div class="kpi-value">₹ 420.5 <span class="kpi-sub">Cr</span></div>
+          <div class="kpi-footer text-primary">98.4% RERA Verified</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Tranche Disbursements</div>
+          <div class="kpi-value">₹ 184.2 <span class="kpi-sub">Cr</span></div>
+          <div class="kpi-footer text-success">Next tranche: ₹10.0 Cr ready</div>
+        </div>
+        <div class="kpi-card alert-state">
+          <div class="kpi-label">Pending PAC Queries</div>
+          <div class="kpi-value text-danger" id="kpiPendingQueries">2 <span class="kpi-sub">Action Required</span></div>
+          <div class="kpi-footer text-danger">1 Legal / 1 Technical Appraiser</div>
+        </div>
+      </div>
+
+      <!-- Dual Pane: Active Projects + Collapsible Commercial Banking Liability Grid -->
+      <div class="dashboard-grid-dual" id="dashboardGridDual">
+        <!-- Left: Project Pipeline Table with Sticky Header & Column Pinning -->
+        <div class="panel-card table-panel">
+          <div class="panel-header-row">
+            <div>
+              <h2 class="panel-title">Approved & Pipeline Projects</h2>
+              <span class="panel-hint">Projects undergoing Master File verification and milestone releases (Sticky column pinning active)</span>
+            </div>
+            <div class="table-header-controls">
+              <div class="table-search-box">
+                <input type="search" id="projectSearchInput" class="input-search" placeholder="Search project or case code..." aria-label="Search projects">
+              </div>
+              <button class="btn-outline btn-sm" id="btnToggleLiabilityPane" type="button" aria-expanded="true" aria-controls="liabilityPanelContainer">
+                <span id="toggleLiabilityIcon">◨</span> <span id="toggleLiabilityText">Hide Hub</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-responsive-wrapper sticky-table-container">
+            <table class="data-table pinned-table" id="projectsTable" aria-label="Active Projects">
+              <thead>
+                <tr>
+                  <th scope="col" class="th-pinned-left">Project & Case Code</th>
+                  <th scope="col">RERA Registration</th>
+                  <th scope="col">Location / Units</th>
+                  <th scope="col">Current Stage</th>
+                  <th scope="col">Approval Status</th>
+                  <th scope="col" class="th-pinned-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="projectsTableBody">
+                <!-- Rows injected by app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Collapsible Commercial Banking Liability Launch Grid -->
+        <div class="panel-card liability-panel" id="liabilityPanelContainer">
+          <div class="panel-header-row">
+            <div>
+              <h2 class="panel-title">HDFC Commercial Banking Hub</h2>
+              <span class="panel-hint">1-Click Commercial Liability & ESCROW Facility dispatch</span>
+            </div>
+            <span class="sla-indicator-badge" title="3-Hour Automated SLA for business days">SLA: 3 Hours</span>
+          </div>
+
+          <div class="liability-products-grid">
+            <div class="liability-card" id="productEscrowCard">
+              <div class="prod-icon" aria-hidden="true">🏦</div>
+              <div class="prod-details">
+                <h3 class="prod-title">Construction Finance ESCROW</h3>
+                <p class="prod-desc">Designated Master Project Escrow account with automated buyer collection rules.</p>
+              </div>
+              <button class="btn-secondary btn-sm apply-liability-btn" type="button" data-product="Construction Finance ESCROW Account">
+                Apply for Account
+              </button>
+            </div>
+
+            <div class="liability-card">
+              <div class="prod-icon" aria-hidden="true">🏢</div>
+              <div class="prod-details">
+                <h3 class="prod-title">Builder Master Current Account</h3>
+                <p class="prod-desc">Virtual account numbering (VAN) for multi-tower sub-collections & reconciliation.</p>
+              </div>
+              <button class="btn-secondary btn-sm apply-liability-btn" type="button" data-product="Builder Master Current Account">
+                Apply for Account
+              </button>
+            </div>
+
+            <div class="liability-card">
+              <div class="prod-icon" aria-hidden="true">💳</div>
+              <div class="prod-details">
+                <h3 class="prod-title">HDFC Corporate Commercial Card</h3>
+                <p class="prod-desc">Custom credit limits for on-site material procurement and site operations.</p>
+              </div>
+              <button class="btn-secondary btn-sm apply-liability-btn" type="button" data-product="Corporate Commercial Card">
+                Request Facility
+              </button>
+            </div>
+          </div>
+
+          <div class="recent-dispatch-box" id="slaDispatchResult" style="display:none;" aria-live="polite">
+            <div class="dispatch-header">
+              <span class="status-icon-check">✓</span>
+              <strong>Commercial Lead Dispatched (SLA Active)</strong>
+            </div>
+            <p class="dispatch-meta" id="dispatchMetaText">Reference: REQ-LIAB-901 | Assigned to BD Manager Vikram Sharma with a 3-hour deadline.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 2: PROJECT WIZARD ================= -->
+    <section id="screen-project-wizard" class="portal-screen" aria-labelledby="heading-wizard">
+      <div class="screen-header-row">
+        <div>
+          <h1 id="heading-wizard" class="screen-title">Project Lead & Master Creation Wizard</h1>
+          <p class="screen-subtitle">Structured ingestion for automated RERA records, land case codes, building configurations, and high-capacity master documents.</p>
+        </div>
+        <div class="tier-warning-pill" id="wizardTierNotice">
+          <span class="tier-badge-small restricted">Type A Restricted</span>
+          <span>Final publishing requires Legal & BD Master sign-off</span>
+        </div>
+      </div>
+
+      <!-- Progressive Disclosure Stepper Indicator -->
+      <div class="stepper-wrapper" role="tablist" aria-label="Project Creation Progress">
+        <button class="step-node active" type="button" role="tab" aria-selected="true" data-step="1">
+          <div class="step-number-pill"><span class="step-number">1</span></div>
+          <div class="step-info">
+            <span class="step-title">RERA Ingestion & Merging</span>
+            <span class="step-subtext">Verify promoter boundary</span>
+          </div>
+        </button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="step-node" type="button" role="tab" aria-selected="false" data-step="2">
+          <div class="step-number-pill"><span class="step-number">2</span></div>
+          <div class="step-info">
+            <span class="step-title">Tower & Unit Matrix</span>
+            <span class="step-subtext">Sanctioned units & rates</span>
+          </div>
+        </button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="step-node" type="button" role="tab" aria-selected="false" data-step="3">
+          <div class="step-number-pill"><span class="step-number">3</span></div>
+          <div class="step-info">
+            <span class="step-title">Land Case & Banking Setup</span>
+            <span class="step-subtext">Mandatory case code</span>
+          </div>
+        </button>
+        <span class="step-line" aria-hidden="true"></span>
+        <button class="step-node" type="button" role="tab" aria-selected="false" data-step="4">
+          <div class="step-number-pill"><span class="step-number">4</span></div>
+          <div class="step-info">
+            <span class="step-title">Master File & KYC Upload</span>
+            <span class="step-subtext">Resumable 1GB ingestion</span>
+          </div>
+        </button>
+      </div>
+
+      <form id="projectMasterForm" class="wizard-form" novalidate>
+        <!-- Step 1: RERA Ingestion -->
+        <fieldset class="wizard-step-pane active" id="stepPane1" aria-labelledby="step1Legend">
+          <legend id="step1Legend" class="step-legend">Step 1: Automated RERA Data Integration & Master Identification</legend>
+          
+          <div class="form-grid-two">
+            <div class="form-group full-width">
+              <label for="primaryReraId" class="form-label">Primary RERA Registration ID <span class="req">*</span></label>
+              <div class="input-action-group">
+                <input type="text" id="primaryReraId" class="form-input" value="PRM/KA/RERA/1251/310/PR/171015/000456" placeholder="e.g. PRM/KA/RERA/1251/310/PR/..." required>
+                <button class="btn-primary" id="btnFetchRera" type="button">Fetch RERA Details</button>
+              </div>
+              <span class="form-hint">Connects to state regulatory portals to pull verified boundaries, developer details & sanctioned plans.</span>
+            </div>
+
+            <div class="form-group full-width" id="secondaryReraWrapper">
+              <label for="secondaryReraId" class="form-label">Secondary RERA ID (Optional Multi-Phase Merge)</label>
+              <div class="input-action-group">
+                <input type="text" id="secondaryReraId" class="form-input" placeholder="e.g. PRM/KA/RERA/1251/310/PR/180220/000789">
+                <button class="btn-outline" id="btnMergeRera" type="button">Add & Merge</button>
+              </div>
+              <span class="form-hint">Allows consolidation of multiple phases into a single master project file for HDFC underwriting.</span>
+            </div>
+          </div>
+
+          <!-- Ingested RERA Snapshot Card -->
+          <div class="rera-snapshot-card" id="reraSnapshot" style="display:none;" aria-live="polite">
+            <div class="snapshot-header">
+              <span class="badge-verified">✓ RERA Record Verified & Fetched</span>
+              <span class="source-tag">Source: Karnataka RERA Portal</span>
+            </div>
+            <div class="snapshot-grid">
+              <div><strong>Project Name:</strong> <span id="snapProjName">Orchid Heights Phase 1 & 2</span></div>
+              <div><strong>Promoter:</strong> <span id="snapPromoter">Acme Infra Developers Pvt Ltd</span></div>
+              <div><strong>Land Categorization:</strong> <span class="text-primary" id="snapLandCat">Freehold</span></div>
+              <div><strong>Sanctioned Towers:</strong> <span id="snapTowers">4 Towers (Towers A, B, C, D)</span></div>
+              <div><strong>Total Sanctioned Units:</strong> <span id="snapUnits">320 Units</span></div>
+              <div><strong>Escrow Virtual Prefix:</strong> <code class="code-token" id="snapEscrowPrefix">HDFC-ACM-ORCHID</code></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Step 2: Tower & Unit Matrix -->
+        <fieldset class="wizard-step-pane" id="stepPane2" aria-labelledby="step2Legend">
+          <legend id="step2Legend" class="step-legend">Step 2: Dynamic Tower Configuration & Rate Schedules</legend>
+          
+          <div class="table-responsive-wrapper">
+            <table class="data-table" id="towerMatrixTable">
+              <thead>
+                <tr>
+                  <th scope="col">Tower Name</th>
+                  <th scope="col">Proposed Floors</th>
+                  <th scope="col">Total Units</th>
+                  <th scope="col">Units Sold</th>
+                  <th scope="col">Base Rate (₹/sqft)</th>
+                  <th scope="col">Target Completion</th>
+                </tr>
+              </thead>
+              <tbody id="towerMatrixBody">
+                <tr>
+                  <td><strong>Tower A (Amber)</strong></td>
+                  <td>24 Floors</td>
+                  <td>80</td>
+                  <td>54</td>
+                  <td>₹ 9,200</td>
+                  <td>Dec 2026</td>
+                </tr>
+                <tr>
+                  <td><strong>Tower B (Beryl)</strong></td>
+                  <td>24 Floors</td>
+                  <td>80</td>
+                  <td>42</td>
+                  <td>₹ 9,200</td>
+                  <td>Jun 2027</td>
+                </tr>
+                <tr>
+                  <td><strong>Tower C (Coral)</strong></td>
+                  <td>20 Floors</td>
+                  <td>80</td>
+                  <td>28</td>
+                  <td>₹ 8,900</td>
+                  <td>Dec 2027</td>
+                </tr>
+                <tr>
+                  <td><strong>Tower D (Diamond)</strong></td>
+                  <td>20 Floors</td>
+                  <td>80</td>
+                  <td>15</td>
+                  <td>₹ 8,900</td>
+                  <td>Mar 2028</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </fieldset>
+
+        <!-- Step 3: Land Case & Banking Setup -->
+        <fieldset class="wizard-step-pane" id="stepPane3" aria-labelledby="step3Legend">
+          <legend id="step3Legend" class="step-legend">Step 3: Land Title Classification & Escrow Account Setup</legend>
+          
+          <div class="form-grid-two">
+            <div class="form-group" id="landCaseCodeGroup">
+              <label for="landCaseCodeSelect" class="form-label">Land Transaction Case Code <span class="req">*</span></label>
+              <select id="landCaseCodeSelect" class="form-select" required aria-describedby="caseCodeError">
+                <option value="">-- Select Mandatory Land Case Code --</option>
+                <option value="LC-FREEHOLD-01">LC-01: Absolute Freehold Land Title</option>
+                <option value="LC-LEASEHOLD-02">LC-02: 99-Year Development Authority Leasehold</option>
+                <option value="LC-JDA-03">LC-03: Registered Joint Development Agreement (JDA)</option>
+                <option value="LC-SRA-04">LC-04: Slum Rehabilitation & Tenant Relocation Scheme</option>
+              </select>
+              <div class="error-msg" id="caseCodeError" role="alert">Case code classification is mandatory</div>
+              <span class="form-hint">Dictates the legal scrutiny documentation package needed by PAC appraisers.</span>
+            </div>
+
+            <div class="form-group">
+              <label for="escrowAccountInput" class="form-label">Virtual RERA Master Escrow Account</label>
+              <input type="text" id="escrowAccountInput" class="form-input" value="HDFC-ACM-ORCHID-001923" readonly>
+              <span class="form-hint">Auto-linked to HDFC Bank commercial liability collection framework.</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Step 4: Master File & KYC Chunked Upload -->
+        <fieldset class="wizard-step-pane" id="stepPane4" aria-labelledby="step4Legend">
+          <legend id="step4Legend" class="step-legend">Step 4: Master File Blueprint & Key Individual KYC (Up to 1GB per file)</legend>
+          
+          <div class="upload-zone-container">
+            <div class="file-dropzone" id="chunkedDropzone" tabindex="0" role="button" aria-label="Upload Master Plan PDF up to 1GB">
+              <span class="drop-icon" aria-hidden="true">📁</span>
+              <div class="drop-text">
+                <strong>Drag & drop Architectural Blueprint or KYC Master Zip</strong>
+                <span>Supports PDF, DWG, DOCX, XLSX, MP4 up to 1024MB (Chunked Resumable Ingestion)</span>
+              </div>
+              <input type="file" id="chunkedFileInput" class="sr-only" accept=".pdf,.zip,.dwg,.mp4">
+              <button class="btn-outline" type="button" id="btnBrowseMasterFile">Select File from Device</button>
+            </div>
+
+            <!-- Advanced Chunk-by-Chunk Resumable Progress Visualizer -->
+            <div class="chunked-progress-widget" id="uploadProgressWidget" style="display:none;" aria-live="polite">
+              <div class="progress-header">
+                <div>
+                  <span class="file-title" id="simFileName">master_plan_phase1.pdf</span>
+                  <span class="file-size-badge" id="simFileSize">850 MB</span>
+                </div>
+                <div class="chunk-meta-speed">
+                  <span id="simTransferSpeed">18.4 MB/s</span> &bull; <span id="simTimeRemaining">ETA: 24s</span>
+                </div>
+              </div>
+              
+              <!-- Visual Chunk Blocks Matrix -->
+              <div class="chunks-blocks-container" id="chunksBlockContainer" aria-label="Individual upload chunk blocks">
+                <!-- 10 Visual chunk indicators generated dynamically -->
+              </div>
+
+              <div class="progress-bar-track" role="progressbar" id="simProgressBar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-bar-fill" id="simProgressFill" style="width: 0%;"></div>
+              </div>
+
+              <div class="progress-footer">
+                <span id="simProgressStatus">Chunk 1 of 10 uploading via secure TLS 1.3...</span>
+                <span id="simPercentText">0%</span>
+              </div>
+            </div>
+
+            <!-- Uploaded Master Documents List -->
+            <div class="uploaded-docs-list">
+              <h3 class="docs-list-title">Attached Master Verification Artifacts:</h3>
+              <ul class="docs-manifest" id="masterDocsManifest">
+                <li class="doc-item verified">
+                  <span class="doc-icon">📄</span>
+                  <span class="doc-name">Commencement_Certificate_BBMP.pdf (14.2 MB)</span>
+                  <span class="badge-verified">✓ Verified Attached</span>
+                </li>
+                <li class="doc-item verified">
+                  <span class="doc-icon">📄</span>
+                  <span class="doc-name">Promoter_Director_KYC_Pack.pdf (48.1 MB)</span>
+                  <span class="badge-verified">✓ Verified Attached</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </fieldset>
+
+        <!-- Sticky Bottom Wizard Controls -->
+        <div class="wizard-action-bar">
+          <div class="wizard-left-ctas">
+            <button class="btn-ghost" id="btnWizardPrev" type="button" disabled>Previous Step</button>
+            <button class="btn-outline" id="btnSaveDraft" type="button">Save Draft</button>
+          </div>
+          <div class="wizard-right-ctas">
+            <button class="btn-secondary" id="btnWizardNext" type="button">Next Step →</button>
+            <button class="btn-primary" id="btnWizardSubmit" type="button" style="display:none;">Review & Final Submit</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= SCREEN 3: MILESTONE & CASH FLOW ================= -->
+    <section id="screen-work-progress-tracker" class="portal-screen" aria-labelledby="heading-progress">
+      <div class="screen-header-row">
+        <div>
+          <h1 id="heading-progress" class="screen-title">Milestone Progress & Disbursement Simulator</h1>
+          <p class="screen-subtitle">Record construction milestones, upload geotagged proof media, and simulate HDFC tranche releases.</p>
+        </div>
+        <div class="active-project-tag">
+          <span>Active Selection:</span> <strong>Orchid Heights Tower A</strong>
+        </div>
+      </div>
+
+      <div class="progress-dual-layout">
+        <!-- Left: Stage Logging & Media Dropper -->
+        <div class="panel-card milestone-logger-panel">
+          <h2 class="panel-title">1. Record Stage Completion & Upload Site Proofs</h2>
+          
+          <div class="form-group">
+            <label for="stageMilestoneSelect" class="form-label">Current Structural Milestone <span class="req">*</span></label>
+            <select id="stageMilestoneSelect" class="form-select">
+              <option value="Plinth Complete (15%)">Plinth Complete (15%)</option>
+              <option value="RCC 7th Slab (40%)">RCC 7th Slab Completed (40%)</option>
+              <option value="RCC 14th Slab Completed" selected>RCC 14th Slab Completed (65%)</option>
+              <option value="External Plastering (85%)">External Plastering & Brickwork (85%)</option>
+              <option value="Finishing & Handover (92%)">Finishing & Handover Approaching (92%)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="progressPercentRange" class="form-label">
+              Cumulative Construction Progress Gauge: <strong id="progressGaugeLabel">65%</strong>
+            </label>
+            <input type="range" id="progressPercentRange" class="form-range" min="10" max="100" value="65" step="1" aria-label="Cumulative construction progress percentage">
+            <span class="form-hint">Warning: Milestones >=90% enforce mandatory Sale Deed registration target declaration.</span>
+          </div>
+
+          <!-- Mandatory Media Dropper -->
+          <div class="media-upload-section">
+            <h3 class="section-subtitle">Mandatory Visual Proofs (Min. 3 Geo-tagged Photos + 1 Inspection Video)</h3>
+            <div class="media-checklist-badges">
+              <span class="media-badge" id="badgePhoto1">✓ slab14_front.jpg</span>
+              <span class="media-badge" id="badgePhoto2">✓ slab14_east.jpg</span>
+              <span class="media-badge" id="badgePhoto3">✓ slab14_core.jpg</span>
+              <span class="media-badge" id="badgeVideo">✓ walkthrough_14.mp4 (45s)</span>
+            </div>
+            <div class="media-sim-preview-grid">
+              <div class="media-card">
+                <div class="media-thumb photo-thumb">📷 slab14_front.jpg</div>
+                <span class="media-caption">North-East Pier RCC Core</span>
+              </div>
+              <div class="media-card">
+                <div class="media-thumb photo-thumb">📷 slab14_east.jpg</div>
+                <span class="media-caption">Curing Water Level Proof</span>
+              </div>
+              <div class="media-card">
+                <div class="media-thumb photo-thumb">📷 slab14_core.jpg</div>
+                <span class="media-caption">14th Floor Slab Pour</span>
+              </div>
+              <div class="media-card">
+                <div class="media-thumb video-thumb">▶️ walkthrough_14.mp4</div>
+                <span class="media-caption">Engineer Drone Inspection</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="milestone-submit-row">
+            <button class="btn-primary" id="btnSubmitMilestoneReview" type="button">
+              Submit Milestone Review
+            </button>
+            <span class="status-pill neutral" id="milestoneCurrentStatus">Status: Draft Inspection</span>
+          </div>
+        </div>
+
+        <!-- Right: Tranche Disbursement Formula Sandbox -->
+        <div class="panel-card disbursement-panel">
+          <h2 class="panel-title">2. Projected Tranche Disbursement Simulator</h2>
+          <p class="formula-intro">Statutory HDFC Disbursement Model:</p>
+          <div class="formula-callout" aria-label="Statutory Formula">
+            <code>((Agreement Cost + Land Cost) &times; % Amount Due) &minus; Total Prior Disbursements &minus; Customer Own Contribution</code>
+          </div>
+
+          <div class="calc-inputs-grid">
+            <div class="form-group">
+              <label for="calcAgreementCost" class="form-label">Agreement Cost (₹)</label>
+              <input type="number" id="calcAgreementCost" class="form-input" value="5000000">
+            </div>
+            <div class="form-group">
+              <label for="calcLandCost" class="form-label">Land Cost (₹)</label>
+              <input type="number" id="calcLandCost" class="form-input" value="1500000">
+            </div>
+            <div class="form-group">
+              <label for="calcDemandDue" class="form-label">Demand Due Ratio (e.g. 0.80 = 80%)</label>
+              <input type="number" id="calcDemandDue" class="form-input" step="0.05" value="0.80">
+            </div>
+            <div class="form-group">
+              <label for="calcPriorDisbursed" class="form-label">Prior Disbursements Fixed (₹)</label>
+              <input type="number" id="calcPriorDisbursed" class="form-input" value="3200000">
+            </div>
+            <div class="form-group full-width">
+              <label for="calcCustomerEquity" class="form-label">Customer Own Contribution Paid (₹)</label>
+              <input type="number" id="calcCustomerEquity" class="form-input" value="1000000">
+            </div>
+          </div>
+
+          <button class="btn-secondary full-width" id="btnSimulateDisbursement" type="button">
+            Simulate Projected Disbursement Release
+          </button>
+
+          <!-- Calculation Output Display -->
+          <div class="calc-result-card" id="calcResultCard" aria-live="polite">
+            <span class="result-title">Net Simulated Disbursement Tranche</span>
+            <div class="result-value">₹ <span id="calcDisbursementResult">1,000,000.00</span></div>
+            <div class="calc-breakdown-details">
+              <span>Gross Milestone Base: ₹5,200,000.00</span> | 
+              <span>Deductions: ₹4,200,000.00</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCREEN 4: PAC QUERY CONSOLE ================= -->
+    <section id="screen-query-pendency-console" class="portal-screen" aria-labelledby="heading-query">
+      <div class="screen-header-row">
+        <div>
+          <h1 id="heading-query" class="screen-title">PAC Document Pendency & Query Resolution Console</h1>
+          <p class="screen-subtitle">Direct communication channel with HDFC Bank Project Approval Committee legal & technical appraisers.</p>
+        </div>
+        <div class="query-metrics-tags">
+          <span class="metric-chip">Total Queries: <strong>3</strong></span>
+          <span class="metric-chip alert">Open: <strong id="openCountText">2</strong></span>
+        </div>
+      </div>
+
+      <!-- Query Filtering Filters Toolbar -->
+      <div class="query-toolbar">
+        <div class="filter-pill-group" role="radiogroup" aria-label="Filter by Appraiser Domain">
+          <span class="filter-label">Domain:</span>
+          <button class="filter-pill active" type="button" data-filter-domain="ALL">All Domains</button>
+          <button class="filter-pill" type="button" data-filter-domain="Technical Appraiser">Technical Appraiser</button>
+          <button class="filter-pill" type="button" data-filter-domain="Legal Appraiser">Legal Appraiser</button>
+          <button class="filter-pill" type="button" data-filter-domain="BD Sales">BD Sales</button>
+        </div>
+
+        <div class="filter-pill-group" role="radiogroup" aria-label="Filter by Query Status">
+          <span class="filter-label">Status:</span>
+          <button class="filter-pill active" type="button" data-filter-status="ALL">All Status</button>
+          <button class="filter-pill" type="button" data-filter-status="Open">Open</button>
+          <button class="filter-pill" type="button" data-filter-status="In Review">In Review</button>
+          <button class="filter-pill" type="button" data-filter-status="Waived">Waived</button>
+        </div>
+      </div>
+
+      <!-- Master Detail Query List -->
+      <div class="queries-grid-layout">
+        <!-- Left: Query Inventory Table -->
+        <div class="panel-card query-table-card">
+          <div class="table-responsive-wrapper">
+            <table class="data-table" id="queryTable" aria-label="PAC Queries List">
+              <thead>
+                <tr>
+                  <th scope="col">Query ID</th>
+                  <th scope="col">Appraiser Domain</th>
+                  <th scope="col">Project / Building</th>
+                  <th scope="col">Subject & Deficiency</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Action</th>
+                </tr>
+              </thead>
+              <tbody id="queryTableBody">
+                <!-- Rows rendered via app.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Active Query Detail & Clarification Drawer -->
+        <div class="panel-card query-detail-card" id="queryDetailPanel">
+          <div class="detail-header">
+            <div>
+              <span class="sub-tag" id="activeQueryDomain">Technical Appraiser</span>
+              <h2 class="detail-title" id="activeQueryId">QRY-TECH-8492</h2>
+            </div>
+            <span class="status-pill warning" id="activeQueryStatusBadge">Open</span>
+          </div>
+
+          <div class="query-deficiency-box">
+            <strong>Appraiser Deficiency Note:</strong>
+            <p id="activeQueryDeficiencyText">
+              Foundation depth calculation in drawing DWG-F03 does not match geotech soil report borehole tests. Please submit updated structural stability certificate.
+            </p>
+            <div class="deficiency-meta">
+              <span>Raised By: <strong>Sunita Rao (Technical Appraiser)</strong></span> &bull;
+              <span>Target Doc: <strong>Structural Stability Certificate</strong></span>
+            </div>
+          </div>
+
+          <!-- Clarification Response Form -->
+          <form id="queryResponseForm" class="query-action-form">
+            <div class="form-group">
+              <label for="queryResponseText" class="form-label">Clarification & Response Remarks <span class="req">*</span></label>
+              <textarea id="queryResponseText" class="form-textarea" rows="3" placeholder="Enter remarks regarding attached proof documents..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="queryUploadFile" class="form-label">Attach Resolution Document (e.g. cert_rev_v2.pdf) <span class="req">*</span></label>
+              <input type="file" id="queryUploadFile" class="form-input-file">
+              <span class="form-hint">Accepted: PDF, DWG, DOCX up to 100MB</span>
+            </div>
+
+            <div class="query-action-buttons">
+              <button class="btn-primary" id="btnSubmitQueryResolution" type="button" aria-label="Submit Query Clarification for QRY-TECH-8492">
+                Submit Query Clarification
+              </button>
+              <button class="btn-outline" id="btnOpenWaiverDialog" type="button" aria-label="Request Document Waiver for QRY-TECH-8492">
+                Request Document Waiver
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= ACCESSIBLE MODALS ================= -->
+  
+  <!-- 1. Mandatory 90% Sale Deed Registration Modal -->
+  <div class="modal-backdrop" id="saleDeedModal" role="dialog" aria-modal="true" aria-labelledby="saleDeedModalTitle" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="saleDeedModalTitle" class="modal-title">⚠️ Statutory Requirement: Sale Deed Registration</h2>
+        <button class="modal-close-btn" type="button" id="btnCloseSaleDeedModal" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-instruction">
+          Project construction progress has reached <strong>92% (Threshold &ge;90%)</strong>. In compliance with HDFC lending guidelines, you must declare Sale Deed registration commencement status before finalizing the milestone review.
+        </p>
+        <form id="saleDeedForm">
+          <div class="form-group">
+            <label for="saleDeedStatusSelect" class="form-label">Registration Commencement Status <span class="req">*</span></label>
+            <select id="saleDeedStatusSelect" class="form-select" required>
+              <option value="">-- Select Status --</option>
+              <option value="Commenced">Registration Commenced at Sub-Registrar</option>
+              <option value="Scheduled">Registration Dates Booked for All Buyers</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="saleDeedTargetDate" class="form-label">Target Commencement Date <span class="req">*</span></label>
+            <input type="date" id="saleDeedTargetDate" class="form-input" required>
+            <div class="error-msg" id="saleDeedDateError">Valid future target date is required</div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-ghost" type="button" id="btnCancelSaleDeed">Cancel</button>
+            <button class="btn-primary" type="submit" id="btnConfirmSaleDeed">Confirm & Proceed with Simulation</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Document Waiver Request Modal with 50-Char Validation -->
+  <div class="modal-backdrop" id="waiverModal" role="dialog" aria-modal="true" aria-labelledby="waiverModalTitle" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="waiverModalTitle" class="modal-title">Request Document Waiver from PAC</h2>
+        <button class="modal-close-btn" type="button" id="btnCloseWaiverModal" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-instruction">
+          Requesting an official waiver for: <strong id="waiverItemName">NOC from Pollution Control Board</strong>. Waivers require review by Head of Legal Appraisals.
+        </p>
+        <form id="waiverForm">
+          <div class="form-group">
+            <label for="waiverJustificationText" class="form-label">Formal Justification Remarks <span class="req">*</span></label>
+            <textarea id="waiverJustificationText" class="form-textarea" rows="4" placeholder="Provide comprehensive rationale for waiver request (minimum 50 characters required)..." required></textarea>
+            <div class="char-counter">
+              <span id="waiverCharCount">0</span> / 50 characters minimum
+            </div>
+            <div class="error-msg" id="waiverError" role="alert">Formal justification of minimum 50 characters is required</div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-ghost" type="button" id="btnCancelWaiver">Cancel</button>
+            <button class="btn-primary" type="submit" id="btnConfirmWaiver">Confirm Waiver Submission</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Bulk Lead Pre-Import Validation Modal -->
+  <div class="modal-backdrop" id="bulkLeadModal" role="dialog" aria-modal="true" aria-labelledby="bulkLeadTitle" style="display:none;">
+    <div class="modal-box wide">
+      <div class="modal-header">
+        <h2 id="bulkLeadTitle" class="modal-title">Bulk Customer Lead Sourcing Validator</h2>
+        <button class="modal-close-btn" type="button" id="btnCloseBulkLead" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="file-select-zone">
+          <span>Simulate upload of <code>leads_q3_batch.xlsx</code>:</span>
+          <button class="btn-secondary btn-sm" id="btnSimulateBatchFile" type="button">Process leads_q3_batch.xlsx</button>
+        </div>
+
+        <div class="lead-summary-card" id="leadSummaryCard" style="display:none;">
+          <div class="summary-stat-grid">
+            <div class="stat-pill total">Total Records: <strong>123</strong></div>
+            <div class="stat-pill valid">Valid Ready to Import: <strong>120</strong></div>
+            <div class="stat-pill invalid">Invalid Flagged: <strong class="text-danger">3</strong></div>
+          </div>
+
+          <div class="invalid-report-table">
+            <h4>Discrepancy Report: 3 Rows Failed Ingestion Guardrails</h4>
+            <table class="data-table mini">
+              <thead>
+                <tr>
+                  <th>Row #</th>
+                  <th>Applicant Name</th>
+                  <th>Mobile</th>
+                  <th>Identified Error</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Row 14</td>
+                  <td>Karan Singhal</td>
+                  <td>9845012399</td>
+                  <td><span class="text-danger">Missing mandatory Sourcing Agency / BSA Code</span></td>
+                </tr>
+                <tr>
+                  <td>Row 42</td>
+                  <td>Ananya Sen</td>
+                  <td>9741002231</td>
+                  <td><span class="text-danger">Missing mandatory Sourcing Agency / BSA Code</span></td>
+                </tr>
+                <tr>
+                  <td>Row 89</td>
+                  <td>Rakesh Gupta</td>
+                  <td>9120033419</td>
+                  <td><span class="text-danger">Missing mandatory Sourcing Agency / BSA Code</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="modal-actions">
+            <button class="btn-outline" type="button" id="btnDownloadErrorReport">Download Discrepancy CSV</button>
+            <button class="btn-primary" type="button" id="btnImportValidLeads">Import 120 Valid Records</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ephemeral Toast Container -->
+  <div id="toastContainer" class="toast-stack" role="region" aria-label="Notifications" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
